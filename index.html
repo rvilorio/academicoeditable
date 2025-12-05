@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISFODOSU Calendario 2026 Interactivo Editable</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+/* 1. VARIABLES Y CONFIGURACIÓN BASE */
+:root {
+    --isfodosu-blue: #003082; /* Pantone 288 C */
+    --isfodosu-green: #299926; /* Pantone 362 C */
+    --bg-light-blue: #f0f4fa;
+    --text-dark: #1e293b;
+    --transition-speed: 0.3s;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #dbeafe; 
+    display: flex; 
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px 10px;
+    font-family: 'Roboto', sans-serif;
+}
+
+/* Contenedor principal de la aplicación */
+.app-container {
+    width: 100%;
+    max-width: 1320px; 
+    margin: 0 auto;
+}
+
+/* 2. BARRA DE NOTIFICACIÓN DE FECHA INTERACTIVA */
+#date-info-display {
+    background-color: #1a73e8; /* Un color de acento claro */
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(0, 48, 130, 0.2);
+    display: none; /* Oculto por defecto */
+    transition: all var(--transition-speed);
+}
+#date-info-display.show {
+    display: block;
+}
+#date-info-display.save-success {
+    background-color: var(--isfodosu-green);
+}
+#date-info-display.save-error {
+    background-color: #dc2626;
+}
+
+
+/* Contenedor de Diapositivas - Ahora para centrar el contenido activo */
+.slides-wrapper {
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+/* Contenedor principal de cada diapositiva */
+.slide-container {
+    width: 100%;
+    max-width: 1280px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 48, 130, 0.15);
+    position: relative;
+    overflow: hidden;
+    display: none; /* Por defecto, oculto */
+    flex-direction: column;
+    padding: 25px 35px;
+    z-index: 1; 
+    min-height: 720px; 
+}
+
+/* Clase para mostrar la diapositiva activa */
+.slide-container.active {
+    display: flex;
+}
+
+/* 3. BARRA DE NAVEGACIÓN (TABS) */
+.nav-tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.tab-button {
+    background-color: white;
+    color: var(--isfodosu-blue);
+    padding: 12px 25px;
+    border: 2px solid var(--isfodosu-blue);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 16px;
+    transition: all var(--transition-speed);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.tab-button:hover {
+    background-color: var(--isfodosu-blue);
+    color: white;
+    box-shadow: 0 6px 10px rgba(0, 48, 130, 0.1);
+}
+
+.tab-button.active {
+    background-color: var(--isfodosu-blue);
+    color: white;
+    border-color: var(--isfodosu-green);
+}
+
+/* 4. ESTILOS DE TABLAS Y LAYOUT */
+
+.slide-container::before {
+    content: '';
+    position: absolute;
+    bottom: -50px;
+    right: -50px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(41, 153, 38, 0.05) 0%, transparent 70%);
+    z-index: 0;
+    border-radius: 50%;
+}
+
+.slide-container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(90deg, var(--isfodosu-blue) 60%, var(--isfodosu-green) 100%);
+    z-index: 10;
+}
+
+.slide-container > * {
+    position: relative;
+    z-index: 2;
+}
+
+h1 {
+    font-family: 'Roboto Condensed', sans-serif;
+    color: var(--isfodosu-blue);
+    font-size: 60px;
+    margin-bottom: 5px;
+    line-height: 1;
+    font-weight: 700;
+}
+
+.subtitle {
+    font-size: 26px;
+    color: #475569;
+    margin-bottom: 25px;
+}
+
+h2.slide-title {
+    font-family: 'Roboto Condensed', sans-serif;
+    color: var(--isfodosu-blue);
+    font-size: 36px;
+    border-bottom: 3px solid var(--isfodosu-green);
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+    margin-top: 0;
+    display: inline-block;
+}
+
+.content-area {
+    display: flex;
+    flex-grow: 1;
+    width: 100%;
+    gap: 25px;
+    overflow: hidden;
+}
+
+.column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    min-width: 0;
+}
+
+.col-header {
+    background-color: var(--isfodosu-blue);
+    color: white;
+    padding: 10px 15px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+
+.col-header.admissions {
+    background-color: var(--isfodosu-green); 
+}
+
+.scrollable-content {
+    padding: 0;
+    flex-grow: 1;
+    overflow-y: auto; 
+    min-height: 400px; 
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th, td {
+    padding: 6px 10px; 
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+    font-size: 14.5px; 
+    line-height: 1.25;
+}
+
+th {
+    background-color: #f1f5f9;
+    color: var(--isfodosu-blue);
+    font-weight: 700;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    font-size: 15px;
+}
+
+.row-highlight {
+    background-color: #f0fdf4; 
+    color: #14532d;
+}
+
+.row-deadline {
+    background-color: #fff1f2;
+}
+
+.date-cell {
+    width: 35%;
+    font-family: 'Roboto Condensed', sans-serif; 
+    font-weight: 700;
+    color: var(--isfodosu-blue);
+    white-space: nowrap;
+    font-size: 15px; 
+    cursor: pointer;
+    transition: background-color 0.1s;
+}
+
+.date-cell:hover {
+    background-color: #e5e7eb;
+}
+
+.activity-cell {
+    width: 65%;
+    color: var(--text-dark);
+    font-weight: 500;
+    /* Estilo para indicar que el texto es editable */
+    border-left: 2px solid transparent; 
+    transition: border-left 0.2s;
+    cursor: text;
+}
+.activity-cell[contenteditable="true"]:hover {
+    border-left: 2px solid var(--isfodosu-green);
+    background-color: #f7f7f7;
+}
+
+.grad-date-pill {
+    display: inline-block;
+    background-color: var(--isfodosu-blue);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    margin: 3px;
+    font-size: 16px;
+    cursor: pointer; 
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.grad-date-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 48, 130, 0.3);
+}
+
+.day-display {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    margin-top: 3px;
+    color: #e2e8f0; 
+}
+
+/* Estilo para las áreas editables en la sección Notas */
+.editable-note {
+    border: 1px dashed #ccc;
+    padding: 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+    min-height: 30px;
+    cursor: text;
+}
+.editable-note:hover {
+    background-color: #f8fafc;
+    border-color: var(--isfodosu-blue);
+}
+
+
+/* MEDIA QUERIES para Responsividad */
+@media (max-width: 900px) {
+    .slide-container {
+        min-height: 800px;
+        height: auto;
+    }
+    .content-area {
+        flex-direction: column; 
+        gap: 20px;
+    }
+    .grad-grid {
+        grid-template-columns: 1fr;
+    }
+    .holiday-list {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    .tab-button {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+    h1 {
+        font-size: 36px;
+    }
+    .subtitle {
+        font-size: 18px;
+    }
+    .slide-container {
+        padding: 15px;
+    }
+    #date-info-display {
+        font-size: 16px;
+    }
+}
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- ÁREA DE RESULTADO DE FECHA INTERACTIVA Y MENSAJES DE GUARDADO -->
+    <div id="date-info-display">
+        Haga clic en una fecha para ver la actividad. Puede editar las actividades haciendo clic en ellas.
+    </div>
+
+    <!-- BARRA DE NAVEGACIÓN (TABS) -->
+    <div class="nav-tabs">
+        <button class="tab-button active" onclick="showSlide('slide1', this)">Portada</button>
+        <button class="tab-button" onclick="showSlide('slide2', this)">Cuatrimestre I</button>
+        <button class="tab-button" onclick="showSlide('slide3', this)">Cuatrimestre II</button>
+        <button class="tab-button" onclick="showSlide('slide4', this)">Cuatrimestre III</button>
+        <button class="tab-button" onclick="showSlide('slide5', this)">Otros Datos</button>
+    </div>
+
+    <!-- CONTENEDORES DE SLIDES -->
+    <div class="slides-wrapper">
+        <!-- SLIDE 1: PORTADA OFICIAL -->
+        <div class="slide-container active" id="slide1">
+            <div class="title-layout">
+                <h1>CALENDARIO ACADÉMICO Y DE ADMISIONES 2026</h1>
+                <p class="subtitle">Instituto Superior de Formación Docente Salomé Ureña (ISFODOSU)</p>
+                
+                <div style="margin-top: 50px; display:flex; gap: 20px; align-items: center;">
+                    <div style="width: 80px; height: 5px; background-color: var(--isfodosu-blue);"></div>
+                    <div style="width: 80px; height: 5px; background-color: var(--isfodosu-green);"></div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <p style="font-size: 22px; color: #475569; margin: 5px 0;">Vicerrectoría Académica</p>
+                    <p style="font-size: 22px; color: var(--isfodosu-blue); margin: 5px 0;"><strong>Dirección de Gestión de Admisiones y Registro</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: CUATRIMESTRE I -->
+        <div class="slide-container" id="slide2">
+            <h2 class="slide-title">CUATRIMESTRE I: Enero – Abril 2026</h2>
+            <div class="content-area">
+                <!-- Columna Académica (Horizontal) -->
+                <div class="column">
+                    <div class="col-header"><i class="fa-solid fa-graduation-cap"></i> Calendario Académico</div>
+                    <div class="scrollable-content">
+                        <table>
+                            <tbody>
+                                <tr><td class="date-cell" onclick="showDay(this)">26 Dic - 2 Ene</td><td class="activity-cell" contenteditable="true" data-key="A1_1" onblur="handleEdit(this)">Inscripción nuevos y reingreso, prórroga</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">6 Ene</td><td class="activity-cell" contenteditable="true" data-key="A1_2" onblur="handleEdit(this)">Reunión inicio de período</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">7 Ene</td><td class="activity-cell" contenteditable="true" data-key="A1_3" onblur="handleEdit(this)">Inicio de docencia</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">19 Ene - 20 Feb</td><td class="activity-cell" contenteditable="true" data-key="A1_4" onblur="handleEdit(this)">Solicitud cambio plan estudios</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">2 - 6 Feb</td><td class="activity-cell" contenteditable="true" data-key="A1_5" onblur="handleEdit(this)">Primera evaluación parcial</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">9 - 13 Feb</td><td class="activity-cell" contenteditable="true" data-key="A1_6" onblur="handleEdit(this)">Publicación calif. 1er. Parcial</td></tr>
+                                <tr class="row-deadline"><td class="date-cell" onclick="showDay(this)">20 Feb</td><td class="activity-cell" contenteditable="true" data-key="A1_7" onblur="handleEdit(this)">Límite retiro asignaturas</td></tr>
+                                <tr class="row-deadline"><td class="date-cell" onclick="showDay(this)">6 Mar</td><td class="activity-cell" contenteditable="true" data-key="A1_8" onblur="handleEdit(this)">Límite retiro cuatrimestre</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">9 - 13 Mar</td><td class="activity-cell" contenteditable="true" data-key="A1_9" onblur="handleEdit(this)">2da evaluación / Preselección</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">16 - 20 Mar</td><td class="activity-cell" contenteditable="true" data-key="A1_10" onblur="handleEdit(this)">Publicación calif. 2do. Parcial</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">14 Abr</td><td class="activity-cell" contenteditable="true" data-key="A1_11" onblur="handleEdit(this)">Último día de docencia</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">15 - 22 Abr</td><td class="activity-cell" contenteditable="true" data-key="A1_12" onblur="handleEdit(this)">Evaluación final</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">24 Abr</td><td class="activity-cell" contenteditable="true" data-key="A1_13" onblur="handleEdit(this)">Pub. calif. final / Solicitud reingreso</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">27 - 28 Abr</td><td class="activity-cell" contenteditable="true" data-key="A1_14" onblur="handleEdit(this)">Revisión de calificaciones</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">27 - 30 Abr</td><td class="activity-cell" contenteditable="true" data-key="A1_15" onblur="handleEdit(this)">Reinscripción prox. cuatrimestre</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">29 - 30 Abr</td><td class="activity-cell" contenteditable="true" data-key="A1_16" onblur="handleEdit(this)">Planeación docente</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">27 Abr - 22 May</td><td class="activity-cell" contenteditable="true" data-key="A1_17" onblur="handleEdit(this)">Periodo solicitud graduación</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Columna Admisiones (Horizontal) -->
+                <div class="column">
+                    <div class="col-header admissions"><i class="fa-solid fa-user-plus"></i> Admisiones (2026-1)</div>
+                    <div class="scrollable-content">
+                        <table>
+                            <tbody>
+                                <tr><td class="date-cell" onclick="showDay(this)">6 Ene - 21 Mar</td><td class="activity-cell" contenteditable="true" data-key="D1_1" onblur="handleEdit(this)">Programa nivelación PACE (11 sem)</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">2 Feb</td><td class="activity-cell" contenteditable="true" data-key="D1_2" onblur="handleEdit(this)">Primer corte POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">4 - 6 Feb</td><td class="activity-cell" contenteditable="true" data-key="D1_3" onblur="handleEdit(this)">Convocatoria prueba POMA</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">10 - 13 Feb</td><td class="activity-cell" contenteditable="true" data-key="D1_4" onblur="handleEdit(this)">Aplicación prueba POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">17 Feb</td><td class="activity-cell" contenteditable="true" data-key="D1_5" onblur="handleEdit(this)">Resultados POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">18 Feb - 21 Mar</td><td class="activity-cell" contenteditable="true" data-key="D1_6" onblur="handleEdit(this)">Nivelación Prepa K (5 sem)</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">23 - 28 Mar</td><td class="activity-cell" contenteditable="true" data-key="D1_7" onblur="handleEdit(this)">Prueba PACE (MESCYT)</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">14 - 16 Abr</td><td class="activity-cell" contenteditable="true" data-key="D1_8" onblur="handleEdit(this)">Resultados PACE</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">20 - 22 Abr</td><td class="activity-cell" contenteditable="true" data-key="D1_9" onblur="handleEdit(this)">Entrevistas</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">24 Abr</td><td class="activity-cell" contenteditable="true" data-key="D1_10" onblur="handleEdit(this)">Informe Orientación</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">27 Abr</td><td class="activity-cell" contenteditable="true" data-key="D1_11" onblur="handleEdit(this)">Sub-comité de admisiones</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: CUATRIMESTRE II -->
+        <div class="slide-container" id="slide3">
+            <h2 class="slide-title">CUATRIMESTRE II: Mayo – Agosto 2026</h2>
+            <div class="content-area">
+                <!-- Columna Académica (Horizontal) -->
+                <div class="column">
+                    <div class="col-header"><i class="fa-solid fa-graduation-cap"></i> Calendario Académico</div>
+                    <div class="scrollable-content">
+                        <table>
+                            <tbody>
+                                <tr><td class="date-cell" onclick="showDay(this)">30 Abr - 1 May</td><td class="activity-cell" contenteditable="true" data-key="A2_1" onblur="handleEdit(this)">Inscripción y prórroga</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">1 May</td><td class="activity-cell" contenteditable="true" data-key="A2_2" onblur="handleEdit(this)">Reunión inicio de período</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">5 May</td><td class="activity-cell" contenteditable="true" data-key="A2_3" onblur="handleEdit(this)">Inicio de docencia</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">18 May - 12 Jun</td><td class="activity-cell" contenteditable="true" data-key="A2_4" onblur="handleEdit(this)">Solicitud cambio plan estudios</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">22 May</td><td class="activity-cell" contenteditable="true" data-key="A2_5" onblur="handleEdit(this)">Límite pago derecho graduación</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">25 - 29 May</td><td class="activity-cell" contenteditable="true" data-key="A2_6" onblur="handleEdit(this)">Primera evaluación parcial</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">1 - 5 Jun</td><td class="activity-cell" contenteditable="true" data-key="A2_7" onblur="handleEdit(this)">Publicación calif. 1er. Parcial</td></tr>
+                                <tr class="row-deadline"><td class="date-cell" onclick="showDay(this)">12 Jun</td><td class="activity-cell" contenteditable="true" data-key="A2_8" onblur="handleEdit(this)">Límite retiro asignaturas</td></tr>
+                                <tr class="row-deadline"><td class="date-cell" onclick="showDay(this)">19 Jun</td><td class="activity-cell" contenteditable="true" data-key="A2_9" onblur="handleEdit(this)">Límite retiro cuatrimestre</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">22 - 26 Jun</td><td class="activity-cell" contenteditable="true" data-key="A2_10" onblur="handleEdit(this)">Segunda evaluación parcial</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">29 Jun - 3 Jul</td><td class="activity-cell" contenteditable="true" data-key="A2_11" onblur="handleEdit(this)">Preselección y Calif. 2do Parcial</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">10 Jul</td><td class="activity-cell" contenteditable="true" data-key="A2_12" onblur="handleEdit(this)">Último día de docencia</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">13 - 17 Jul</td><td class="activity-cell" contenteditable="true" data-key="A2_13" onblur="handleEdit(this)">Evaluación final</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">24 Jul</td><td class="activity-cell" contenteditable="true" data-key="A2_14" onblur="handleEdit(this)">Pub. calif. final / Solicitud reingreso</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">27 - 28 Jul</td><td class="activity-cell" contenteditable="true" data-key="A2_15" onblur="handleEdit(this)">Revisión de calificaciones</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">27 Jul - 14 Ago</td><td class="activity-cell" contenteditable="true" data-key="A2_16" onblur="handleEdit(this)">Periodo solicitud graduación</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">29 - 31 Jul</td><td class="activity-cell" contenteditable="true" data-key="A2_17" onblur="handleEdit(this)">Reinscripción / Planeación</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">1 - 31 Ago</td><td class="activity-cell" contenteditable="true" data-key="A2_18" onblur="handleEdit(this)"><strong>VACACIONES PROFESORADO</strong></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Columna Admisiones (Horizontal) -->
+                <div class="column">
+                    <div class="col-header admissions"><i class="fa-solid fa-user-plus"></i> Admisiones (2026-2)</div>
+                    <div class="scrollable-content">
+                        <table>
+                            <tbody>
+                                <tr><td class="date-cell" onclick="showDay(this)">11 May - 18 Jul</td><td class="activity-cell" contenteditable="true" data-key="D2_1" onblur="handleEdit(this)">Programa nivelación PACE (10 sem)</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">13 May</td><td class="activity-cell" contenteditable="true" data-key="D2_2" onblur="handleEdit(this)">Segundo corte POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">14 - 15 May</td><td class="activity-cell" contenteditable="true" data-key="D2_3" onblur="handleEdit(this)">Convocatoria prueba POMA</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">19 - 22 May</td><td class="activity-cell" contenteditable="true" data-key="D2_4" onblur="handleEdit(this)">Aplicación prueba POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">26 May</td><td class="activity-cell" contenteditable="true" data-key="D2_5" onblur="handleEdit(this)">Resultados POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">1 Jun - 18 Jul</td><td class="activity-cell" contenteditable="true" data-key="D2_6" onblur="handleEdit(this)">Nivelación Prepa K (7 sem)</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">20 - 25 Jul</td><td class="activity-cell" contenteditable="true" data-key="D2_7" onblur="handleEdit(this)">Prueba PACE (MESCYT)</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">17 - 21 Ago</td><td class="activity-cell" contenteditable="true" data-key="D2_8" onblur="handleEdit(this)">Resultados PACE</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">25 - 27 Ago</td><td class="activity-cell" contenteditable="true" data-key="D2_9" onblur="handleEdit(this)">Entrevistas</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">28 Ago</td><td class="activity-cell" contenteditable="true" data-key="D2_10" onblur="handleEdit(this)">Informe Orientación</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">1 Sep</td><td class="activity-cell" contenteditable="true" data-key="D2_11" onblur="handleEdit(this)">Sub-comité de admisiones</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: CUATRIMESTRE III -->
+        <div class="slide-container" id="slide4">
+            <h2 class="slide-title">CUATRIMESTRE III: Septiembre – Diciembre 2026</h2>
+            <div class="content-area">
+                <!-- Columna Académica (Horizontal) -->
+                <div class="column">
+                    <div class="col-header"><i class="fa-solid fa-graduation-cap"></i> Calendario Académico</div>
+                    <div class="scrollable-content">
+                        <table>
+                            <tbody>
+                                <tr><td class="date-cell" onclick="showDay(this)">27,28,31 Ago</td><td class="activity-cell" contenteditable="true" data-key="A3_1" onblur="handleEdit(this)">Inscripción reingreso y prórroga</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">1 Sep</td><td class="activity-cell" contenteditable="true" data-key="A3_2" onblur="handleEdit(this)">Reunión inicio de período</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">2 Sep</td><td class="activity-cell" contenteditable="true" data-key="A3_3" onblur="handleEdit(this)">Inicio de docencia</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">14 Sep - 16 Oct</td><td class="activity-cell" contenteditable="true" data-key="A3_4" onblur="handleEdit(this)">Solicitud cambio plan estudios</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">28 Sep - 2 Oct</td><td class="activity-cell" contenteditable="true" data-key="A3_5" onblur="handleEdit(this)">Primera evaluación parcial</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">5 - 9 Oct</td><td class="activity-cell" contenteditable="true" data-key="A3_6" onblur="handleEdit(this)">Publicación calif. 1er. Parcial</td></tr>
+                                <tr class="row-deadline"><td class="date-cell" onclick="showDay(this)">16 Oct</td><td class="activity-cell" contenteditable="true" data-key="A3_7" onblur="handleEdit(this)">Límite retiro asignaturas</td></tr>
+                                <tr class="row-deadline"><td class="date-cell" onclick="showDay(this)">30 Oct</td><td class="activity-cell" contenteditable="true" data-key="A3_8" onblur="handleEdit(this)">Límite retiro cuatrimestre</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">2 - 6 Nov</td><td class="activity-cell" contenteditable="true" data-key="A3_9" onblur="handleEdit(this)">2da evaluación / Preselección</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">10 - 13 Nov</td><td class="activity-cell" contenteditable="true" data-key="A3_10" onblur="handleEdit(this)">Publicación calif. 2do. Parcial</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">7 Dic</td><td class="activity-cell" contenteditable="true" data-key="A3_11" onblur="handleEdit(this)">Último día de docencia</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">8 - 14 Dic</td><td class="activity-cell" contenteditable="true" data-key="A3_12" onblur="handleEdit(this)">Evaluación final</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">16 Dic</td><td class="activity-cell" contenteditable="true" data-key="A3_13" onblur="handleEdit(this)">Pub. calif. final / Solicitud reingreso</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">17, 18, 21 Dic</td><td class="activity-cell" contenteditable="true" data-key="A3_14" onblur="handleEdit(this)">Planeación docente</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">21 - 23 Dic</td><td class="activity-cell" contenteditable="true" data-key="A3_15" onblur="handleEdit(this)">Reinscripción prox. cuatrimestre</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">21 Dic - 22 Ene</td><td class="activity-cell" contenteditable="true" data-key="A3_16" onblur="handleEdit(this)">Periodo solicitud graduación</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Columna Admisiones (Horizontal) -->
+                <div class="column">
+                    <div class="col-header admissions"><i class="fa-solid fa-user-plus"></i> Admisiones (2026-3)</div>
+                    <div class="scrollable-content">
+                        <table>
+                            <tbody>
+                                <tr><td class="date-cell" onclick="showDay(this)">2 Sep - 21 Nov</td><td class="activity-cell" contenteditable="true" data-key="D3_1" onblur="handleEdit(this)">Programa nivelación PACE (12 sem)</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">9 Sep</td><td class="activity-cell" contenteditable="true" data-key="D3_2" onblur="handleEdit(this)">Tercer corte POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">11 - 15 Sep</td><td class="activity-cell" contenteditable="true" data-key="D3_3" onblur="handleEdit(this)">Convocatoria prueba POMA</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">16 - 21 Sep</td><td class="activity-cell" contenteditable="true" data-key="D3_4" onblur="handleEdit(this)">Aplicación prueba POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">22 Sep</td><td class="activity-cell" contenteditable="true" data-key="D3_5" onblur="handleEdit(this)">Resultados POMA</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">29 Sep - 21 Nov</td><td class="activity-cell" contenteditable="true" data-key="D3_6" onblur="handleEdit(this)">Nivelación Prepa K (8 sem)</td></tr>
+                                <tr class="row-highlight"><td class="date-cell" onclick="showDay(this)">23 - 28 Nov</td><td class="activity-cell" contenteditable="true" data-key="D3_7" onblur="handleEdit(this)">Prueba PACE (MESCYT)</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">14 Dic</td><td class="activity-cell" contenteditable="true" data-key="D3_8" onblur="handleEdit(this)">Resultados PACE</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">16 - 18 Dic</td><td class="activity-cell" contenteditable="true" data-key="D3_9" onblur="handleEdit(this)">Entrevistas</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">21 Dic</td><td class="activity-cell" contenteditable="true" data-key="D3_10" onblur="handleEdit(this)">Informe Orientación</td></tr>
+                                <tr><td class="date-cell" onclick="showDay(this)">22 Dic</td><td class="activity-cell" contenteditable="true" data-key="D3_11" onblur="handleEdit(this)">Sub-comité de admisiones</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: GRADUACIONES, FERIADOS Y NOTAS -->
+        <div class="slide-container" id="slide5">
+            <h2 class="slide-title">Graduaciones, Feriados y Notas Importantes</h2>
+            <div class="content-area">
+                <div class="grad-grid">
+                    <div class="grad-box" style="border-top: 6px solid var(--isfodosu-blue);">
+                        <h3><i class="fa-solid fa-graduation-cap"></i> Graduación Ordinaria 2026</h3>
+                        <p style="font-size: 16px; margin-bottom: 10px;">Fechas de Ceremonias en Octubre (haga clic para ver el día):</p>
+                        <div style="margin-bottom: 20px;">
+                            <span class="grad-date-pill" data-key="GRAD_DATE_1" onclick="showDay(this)">8 OCT</span>
+                            <span class="grad-date-pill" data-key="GRAD_DATE_2" onclick="showDay(this)">15 OCT</span>
+                            <span class="grad-date-pill" data-key="GRAD_DATE_3" onclick="showDay(this)">27 OCT</span>
+                            <span class="grad-date-pill" data-key="GRAD_DATE_4" onclick="showDay(this)">29 OCT</span>
+                        </div>
+                        
+                        <p style="font-size: 16px; margin-bottom: 5px;"><strong>Límites de Pago Derecho a Graduación:</strong></p>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 16px; color: #334155;">
+                            <li contenteditable="true" class="editable-note" data-key="GP_1" onblur="handleEdit(this)">22 de Mayo 2026</li>
+                            <li contenteditable="true" class="editable-note" data-key="GP_2" onblur="handleEdit(this)">14 de Agosto 2026</li>
+                            <li contenteditable="true" class="editable-note" data-key="GP_3" onblur="handleEdit(this)">22 de Enero 2027</li>
+                        </ul>
+                    </div>
+
+                    <div class="grad-box" style="border-top: 6px solid var(--isfodosu-green);">
+                        <h3><i class="fa-solid fa-calendar-day"></i> Días Festivos 2026</h3>
+                        <div class="holiday-list">
+                            <div style="color: #334155;">
+                                <strong style="color: var(--isfodosu-blue);">Enero - Abril</strong><br>
+                                1 Ene: <span contenteditable="true" class="editable-note" data-key="HOL_1" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Año Nuevo</span><br>
+                                5 Ene: <span contenteditable="true" class="editable-note" data-key="HOL_2" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Santos Reyes</span><br>
+                                21 Ene: <span contenteditable="true" class="editable-note" data-key="HOL_3" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">La Altagracia</span><br>
+                                26 Ene: <span contenteditable="true" class="editable-note" data-key="HOL_4" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Duarte</span><br>
+                                27 Feb: <span contenteditable="true" class="editable-note" data-key="HOL_5" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Independencia</span><br>
+                                3 Abr: <span contenteditable="true" class="editable-note" data-key="HOL_6" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Viernes Santo</span>
+                            </div>
+                            <div style="color: #334155;">
+                                <strong style="color: var(--isfodosu-blue);">Mayo - Dic</strong><br>
+                                4 May: <span contenteditable="true" class="editable-note" data-key="HOL_7" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Día del Trabajo</span><br>
+                                4 Jun: <span contenteditable="true" class="editable-note" data-key="HOL_8" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Corpus Cristi</span><br>
+                                16 Ago: <span contenteditable="true" class="editable-note" data-key="HOL_9" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Restauración</span><br>
+                                24 Sep: <span contenteditable="true" class="editable-note" data-key="HOL_10" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Las Mercedes</span><br>
+                                9 Nov: <span contenteditable="true" class="editable-note" data-key="HOL_11" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Constitución</span><br>
+                                25 Dic: <span contenteditable="true" class="editable-note" data-key="HOL_12" onblur="handleEdit(this)" style="display:inline-block; padding:0; border:none;">Navidad</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grad-box" style="grid-column: span 2; background-color: #f8fafc; border: 2px dashed var(--isfodosu-blue);">
+                        <h3><i class="fa-solid fa-circle-info"></i> Nota Importante Admisiones</h3>
+                        <p style="font-size: 18px; line-height: 1.5;" contenteditable="true" class="editable-note" data-key="NOTE_ADM" onblur="handleEdit(this)">En caso de que se requiera una <strong>prórroga de POMA</strong>, podrá realizarse en los meses de aplicación de las pruebas de nivelación Prepa K.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    // Firebase Imports
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, getDoc, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- FIREBASE SETUP ---
+    setLogLevel('error'); // Usar 'error' o 'silent' para producción, o 'debug' si es necesario
+    
+    // Global variables from Canvas environment
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let db;
+    let auth;
+    let calendarDocRef;
+    let isAuthReady = false;
+    let userId = 'anonymous';
+    
+    // Objeto con los datos iniciales por defecto (usado si Firestore está vacío)
+    const DEFAULT_DATA = {
+        // Cuatrimestre I Académico
+        A1_1: 'Inscripción nuevos y reingreso, prórroga', A1_2: 'Reunión inicio de período', A1_3: 'Inicio de docencia', A1_4: 'Solicitud cambio plan estudios', A1_5: 'Primera evaluación parcial', A1_6: 'Publicación calif. 1er. Parcial', A1_7: 'Límite retiro asignaturas', A1_8: 'Límite retiro cuatrimestre', A1_9: '2da evaluación / Preselección', A1_10: 'Publicación calif. 2do. Parcial', A1_11: 'Último día de docencia', A1_12: 'Evaluación final', A1_13: 'Pub. calif. final / Solicitud reingreso', A1_14: 'Revisión de calificaciones', A1_15: 'Reinscripción prox. cuatrimestre', A1_16: 'Planeación docente', A1_17: 'Periodo solicitud graduación',
+        // Cuatrimestre I Admisiones
+        D1_1: 'Programa nivelación PACE (11 sem)', D1_2: 'Primer corte POMA', D1_3: 'Convocatoria prueba POMA', D1_4: 'Aplicación prueba POMA', D1_5: 'Resultados POMA', D1_6: 'Nivelación Prepa K (5 sem)', D1_7: 'Prueba PACE (MESCYT)', D1_8: 'Resultados PACE', D1_9: 'Entrevistas', D1_10: 'Informe Orientación', D1_11: 'Sub-comité de admisiones',
+        // Cuatrimestre II Académico
+        A2_1: 'Inscripción y prórroga', A2_2: 'Reunión inicio de período', A2_3: 'Inicio de docencia', A2_4: 'Solicitud cambio plan estudios', A2_5: 'Límite pago derecho graduación', A2_6: 'Primera evaluación parcial', A2_7: 'Publicación calif. 1er. Parcial', A2_8: 'Límite retiro asignaturas', A2_9: 'Límite retiro cuatrimestre', A2_10: 'Segunda evaluación parcial', A2_11: 'Preselección y Calif. 2do Parcial', A2_12: 'Último día de docencia', A2_13: 'Evaluación final', A2_14: 'Pub. calif. final / Solicitud reingreso', A2_15: 'Revisión de calificaciones', A2_16: 'Periodo solicitud graduación', A2_17: 'Reinscripción / Planeación', A2_18: 'VACACIONES PROFESORADO',
+        // Cuatrimestre II Admisiones
+        D2_1: 'Programa nivelación PACE (10 sem)', D2_2: 'Segundo corte POMA', D2_3: 'Convocatoria prueba POMA', D2_4: 'Aplicación prueba POMA', D2_5: 'Resultados POMA', D2_6: 'Nivelación Prepa K (7 sem)', D2_7: 'Prueba PACE (MESCYT)', D2_8: 'Resultados PACE', D2_9: 'Entrevistas', D2_10: 'Informe Orientación', D2_11: 'Sub-comité de admisiones',
+        // Cuatrimestre III Académico
+        A3_1: 'Inscripción reingreso y prórroga', A3_2: 'Reunión inicio de período', A3_3: 'Inicio de docencia', A3_4: 'Solicitud cambio plan estudios', A3_5: 'Primera evaluación parcial', A3_6: 'Publicación calif. 1er. Parcial', A3_7: 'Límite retiro asignaturas', A3_8: 'Límite retiro cuatrimestre', A3_9: '2da evaluación / Preselección', A3_10: 'Publicación calif. 2do. Parcial', A3_11: 'Último día de docencia', A3_12: 'Evaluación final', A3_13: 'Pub. calif. final / Solicitud reingreso', A3_14: 'Planeación docente', A3_15: 'Reinscripción prox. cuatrimestre', A3_16: 'Periodo solicitud graduación',
+        // Cuatrimestre III Admisiones
+        D3_1: 'Programa nivelación PACE (12 sem)', D3_2: 'Tercer corte POMA', D3_3: 'Convocatoria prueba POMA', D3_4: 'Aplicación prueba POMA', D3_5: 'Resultados POMA', D3_6: 'Nivelación Prepa K (8 sem)', D3_7: 'Prueba PACE (MESCYT)', D3_8: 'Resultados PACE', D3_9: 'Entrevistas', D3_10: 'Informe Orientación', D3_11: 'Sub-comité de admisiones',
+        // Otros Datos
+        GRAD_DATE_1: '8 OCT', GRAD_DATE_2: '15 OCT', GRAD_DATE_3: '27 OCT', GRAD_DATE_4: '29 OCT',
+        GP_1: '22 de Mayo 2026', GP_2: '14 de Agosto 2026', GP_3: '22 de Enero 2027',
+        HOL_1: 'Año Nuevo', HOL_2: 'Santos Reyes', HOL_3: 'La Altagracia', HOL_4: 'Duarte', HOL_5: 'Independencia', HOL_6: 'Viernes Santo',
+        HOL_7: 'Día del Trabajo', HOL_8: 'Corpus Cristi', HOL_9: 'Restauración', HOL_10: 'Las Mercedes', HOL_11: 'Constitución', HOL_12: 'Navidad',
+        NOTE_ADM: 'En caso de que se requiera una <strong>prórroga de POMA</strong>, podrá realizarse en los meses de aplicación de las pruebas de nivelación Prepa K.',
+    };
+
+    /**
+     * Inicializa Firebase, realiza la autenticación y configura la referencia de Firestore.
+     */
+    async function initializeFirebase() {
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+
+            if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+            
+            userId = auth.currentUser?.uid || crypto.randomUUID();
+            calendarDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'calendarData', '2026_config');
+            isAuthReady = true;
+            
+            // Inicia la carga de datos una vez que la autenticación está lista
+            loadData();
+
+        } catch (error) {
+            console.error("Error al inicializar Firebase o autenticar:", error);
+            isAuthReady = true; // Permite que la UI cargue incluso si la DB falla
+            loadData(); // Cargar datos por defecto si la DB falla
+        }
+    }
+
+    /**
+     * Carga los datos del calendario de Firestore o usa los valores por defecto.
+     */
+    function loadData() {
+        if (!isAuthReady) return;
+
+        // Intentar cargar desde Firestore
+        onSnapshot(calendarDocRef, async (docSnap) => {
+            let data = DEFAULT_DATA;
+            
+            if (docSnap.exists()) {
+                // Si existe el documento, usar los datos guardados
+                data = docSnap.data();
+                console.log("Datos cargados de Firestore.");
+            } else if (isAuthReady) {
+                // Si no existe, pero estamos autenticados, guardar los datos por defecto para inicializar
+                console.log("Documento no encontrado. Inicializando con datos por defecto.");
+                await setDoc(calendarDocRef, DEFAULT_DATA);
+            }
+
+            // Aplicar los datos a la UI
+            applyDataToUI(data);
+        }, (error) => {
+            console.error("Error al escuchar cambios en Firestore:", error);
+            applyDataToUI(DEFAULT_DATA); // Usar datos por defecto en caso de error de conexión
+        });
+    }
+
+    /**
+     * Aplica el objeto de datos cargado a los elementos de la UI con data-key.
+     * @param {Object} data - Objeto con claves y valores de texto.
+     */
+    function applyDataToUI(data) {
+        document.querySelectorAll('[data-key]').forEach(element => {
+            const key = element.getAttribute('data-key');
+            if (data[key] !== undefined) {
+                if (key.startsWith('NOTE_ADM')) {
+                    // Para el elemento que puede contener HTML (ej. <strong>)
+                    element.innerHTML = data[key];
+                } else {
+                    // Para elementos que solo contienen texto
+                    element.textContent = data[key];
+                }
+            }
+        });
+        // Asegurar que la portada se muestre correctamente al cargar
+        showSlide('slide1', document.querySelector('.tab-button.active'));
+    }
+    
+    /**
+     * Maneja el evento 'onblur' de los campos editables y guarda en Firestore.
+     * @param {HTMLElement} element - El elemento que perdió el foco.
+     */
+    window.handleEdit = async function(element) {
+        const key = element.getAttribute('data-key');
+        // Para la nota importante de Admisiones, usamos innerHTML para guardar el formato <strong>
+        const newValue = key === 'NOTE_ADM' ? element.innerHTML.trim() : element.textContent.trim(); 
+        
+        if (!key || !isAuthReady) {
+            console.warn("No se puede guardar: clave o autenticación no lista.");
+            return;
+        }
+
+        try {
+            // Usar updateDoc para cambiar solo la clave específica en el documento
+            await setDoc(calendarDocRef, { [key]: newValue }, { merge: true });
+            showMessage('Guardado con éxito. Sus cambios han sido persistidos.', 'save-success');
+        } catch (error) {
+            console.error("Error al guardar el cambio:", error);
+            showMessage('ERROR: No se pudo guardar el cambio en la base de datos.', 'save-error');
+        }
+    }
+
+    // --- LÓGICA DE INTERACTIVIDAD ORIGINAL ---
+
+    let timeoutId = null;
+    let lastClickedElement = null; 
+
+    /** Muestra un mensaje temporal en la barra de notificaciones. */
+    function showMessage(message, className = 'show') {
+        const displayBox = document.getElementById('date-info-display');
+        if (timeoutId) {
+            clearTimeout(timeoutId);
+        }
+        
+        // Remover clases de estado y aplicar la nueva
+        displayBox.classList.remove('save-success', 'save-error', 'show');
+        displayBox.classList.add(className);
+        displayBox.textContent = message;
+        
+        // Ocultar después de 5 segundos
+        timeoutId = setTimeout(() => {
+            displayBox.classList.remove('save-success', 'save-error', 'show');
+            displayBox.textContent = 'Haga clic en una fecha para ver la actividad.';
+        }, 5000);
+    }
+
+    window.showSlide = function(slideId, clickedButton) {
+        document.querySelectorAll('.slide-container').forEach(slide => slide.classList.remove('active'));
+        const targetSlide = document.getElementById(slideId);
+        if (targetSlide) {
+            targetSlide.classList.add('active');
+        }
+
+        document.querySelectorAll('.tab-button').forEach(button => button.classList.remove('active'));
+        if (clickedButton) {
+            clickedButton.classList.add('active');
+        }
+    }
+
+    /** Intenta analizar la cadena de fecha y devolver un objeto Date. */
+    function parseDate(dateString) {
+        const monthMap = {'Ene': 0, 'Feb': 1, 'Mar': 2, 'Abr': 3, 'May': 4, 'Jun': 5, 'Jul': 6, 'Ago': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dic': 11};
+        const year = 2026;
+
+        const monthMatch = dateString.match(/[A-Za-z]{3}/);
+        if (!monthMatch) return null;
+        const monthAbbr = monthMatch[0];
+        const month = monthMap[monthAbbr];
+
+        const dayPart = dateString.replace(monthAbbr, '').trim();
+        let day;
+
+        if (dayPart.includes('-')) {
+            day = parseInt(dayPart.split('-')[0].trim());
+        } else if (dayPart.includes(',')) {
+            day = parseInt(dayPart.split(',')[0].trim());
+        } else {
+            day = parseInt(dayPart.trim());
+        }
+
+        if (isNaN(day) || month === undefined) return null;
+
+        const date = new Date(year, month, day);
+
+        // Control para el cambio de año (Dic 26 - Ene 2)
+        if (day >= 26 && month === 11) {
+            return new Date(2025, month, day);
+        }
+        
+        return date;
+    }
+
+    /** Obtiene el día de la semana en español a partir de un objeto Date. */
+    function getDayName(dateObj) {
+        const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        return days[dateObj.getDay()];
+    }
+
+    /** Muestra la actividad y el día de la semana para fechas de graduación. */
+    window.showDay = function(clickedElement) {
+        // Solo las celdas .date-cell y las pastillas .grad-date-pill deberían llamar a esto
+        const dateString = clickedElement.textContent.replace(/(\s\([A-Za-z]+\))|\n/g, '').trim();
+        let activityText = '';
+        const isGraduationDatePill = clickedElement.classList.contains('grad-date-pill');
+
+        // Limpieza de estado de pastillas previas
+        if (lastClickedElement && lastClickedElement !== clickedElement) {
+            const prevDayDisplay = lastClickedElement.querySelector('.day-display');
+            if (prevDayDisplay) {
+                lastClickedElement.removeChild(prevDayDisplay);
+            }
+        }
+        
+        if (!isGraduationDatePill) {
+            // Es una celda de tabla académica/admisiones (usa la celda siguiente para actividad)
+            const activityCell = clickedElement.nextElementSibling;
+            // Usamos textContent para obtener el texto sin el formato HTML editable
+            activityText = activityCell ? activityCell.textContent.trim() : 'Actividad no especificada';
+        } else {
+            // Es una pastilla de fecha de graduación
+            activityText = 'Ceremonia de Graduación Ordinaria'; 
+        }
+
+        let resultText = '';
+        
+        if (isGraduationDatePill) {
+            // Lógica para Pastillas de Graduación (muestra DÍA DE LA SEMANA)
+            const dateObj = parseDate(dateString);
+            if (dateObj) {
+                const dayOfWeek = getDayName(dateObj);
+                
+                // Mostrar el día de la semana DENTRO de la pastilla
+                let dayDisplay = clickedElement.querySelector('.day-display');
+                if (!dayDisplay) {
+                    dayDisplay = document.createElement('span');
+                    dayDisplay.classList.add('day-display');
+                    dayDisplay.textContent = dayOfWeek;
+                    clickedElement.appendChild(dayDisplay);
+                }
+
+                resultText = `Fecha: ${dateString} (${dayOfWeek}) | Actividad: ${activityText}`;
+                lastClickedElement = clickedElement;
+
+            } else {
+                 resultText = `Fecha: ${dateString} | Actividad: ${activityText}`;
+                 lastClickedElement = null;
+            }
+
+        } else {
+            // Lógica ESTÁNDAR para Celdas Académicas/Admisiones (NO muestra día de la semana)
+            resultText = `Fechas: ${dateString} | Actividad: ${activityText}`;
+            lastClickedElement = null;
+        }
+        
+        // Muestra el resultado en la barra de notificaciones (quita la clase de guardado primero)
+        showMessage(resultText, 'show');
+    }
+
+
+    // Inicialización: Llama a Firebase setup al cargar la ventana
+    window.onload = initializeFirebase;
+</script>
+
+</body>
+</html>
